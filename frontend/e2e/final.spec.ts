@@ -276,7 +276,11 @@ test.describe('3. Animation', () => {
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Classrooms' }).click()
     const progress = page.locator('.route-progress')
     await expect(progress).toHaveCount(1)
-    expect(await progress.evaluate((el) => getComputedStyle(el).animationName)).toBe('route-progress')
+    // The bar is inserted by the navigation; its animation style can land a frame later,
+    // so retry the read rather than sampling it once.
+    await expect
+      .poll(() => progress.evaluate((el) => getComputedStyle(el).animationName))
+      .toBe('route-progress')
 
     // The primary action carries the gradient fill and the hover light sweep.
     const primary = page.getByRole('button', { name: /New classroom/ }).first()
