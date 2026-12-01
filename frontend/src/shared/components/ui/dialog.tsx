@@ -1,4 +1,4 @@
-﻿import { forwardRef, type ComponentPropsWithoutRef } from 'react'
+import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
@@ -41,8 +41,14 @@ function DialogContentInner(
     ...rest
   } = props
 
+  // While the document is fullscreen (the exam), only the fullscreen element and its
+  // descendants are rendered and hit-testable. Mounting the dialog under <body> would
+  // make it invisible and unclickable, so mount it inside the fullscreen element instead.
+  const fullscreenContainer =
+    typeof document !== 'undefined' ? (document.fullscreenElement as HTMLElement | null) : null
+
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal container={fullscreenContainer ?? undefined}>
       <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-50 bg-canvas-sunken/70 backdrop-blur-md" />
       <DialogPrimitive.Content
         ref={ref}
